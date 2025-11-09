@@ -12,15 +12,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.core.codec.DecodingException;
 import org.springframework.core.io.Resource;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.wiremock.spring.EnableWireMock;
-import reactor.core.publisher.Mono;
-import reactor.test.StepVerifier;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -61,8 +59,7 @@ class StravaClientWiremockTest {
                         .withStatus(200)
                         .withBody(athleteSampleResponse)));
 
-        Mono<DetailedAthlete> mono = stravaClient.getDetailedAthlete(mock(OAuth2User.class));
-        DetailedAthlete actual = mono.block();
+        DetailedAthlete actual = stravaClient.getDetailedAthlete(mock(OAuth2User.class));
 
         assertThat(actual.getId()).isEqualTo(5646321L);
         assertThat(actual.getResourceState()).isEqualTo(2);
@@ -96,13 +93,9 @@ class StravaClientWiremockTest {
                         .withStatus(200)
                         .withBody("bla")));
 
-        Mono<DetailedAthlete> mono = stravaClient.getDetailedAthlete(mock(OAuth2User.class));
-
-        StepVerifier.create(mono)
-                .expectErrorMatches(e ->
-                        e.getMessage().equals("JSON decoding error: Unrecognized token 'bla': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')") &&
-                                e instanceof DecodingException)
-                .verify();
+        assertThatThrownBy(() -> stravaClient.getDetailedAthlete(mock(OAuth2User.class)))
+                .hasMessage("Error while extracting response for type [nl.thomas.strava.model.DetailedAthlete] and content type [application/json]")
+                .isInstanceOf(RestClientException.class);
     }
 
     @Test
@@ -124,8 +117,7 @@ class StravaClientWiremockTest {
                                   "shoes": null
                                 }""")));
 
-        Mono<DetailedAthlete> mono = stravaClient.getDetailedAthlete(mock(OAuth2User.class));
-        DetailedAthlete actual = mono.block();
+        DetailedAthlete actual = stravaClient.getDetailedAthlete(mock(OAuth2User.class));
 
         assertThat(actual.getId()).isEqualTo(5646321L);
         assertThat(actual.getLastname()).isNull();
@@ -140,8 +132,7 @@ class StravaClientWiremockTest {
                         .withStatus(200)
                         .withBody(activitiesSampleResponse)));
 
-        Mono<List<DetailedActivity>> detailedActivities = stravaClient.getDetailedActivities(mock(OAuth2User.class), EARLIER, LATER);
-        List<DetailedActivity> actual = detailedActivities.block();
+        List<DetailedActivity> actual = stravaClient.getDetailedActivities(mock(OAuth2User.class), EARLIER, LATER);
 
         assertThat(output).containsPattern("200 OK response from Strava to GET request http://localhost:[0-9]+/athlete/activities\\?after=1747476183&before=1747476303&per_page=10");
         assertThatList(actual).hasSize(1);
@@ -228,8 +219,8 @@ class StravaClientWiremockTest {
                         .withHeader("Content-Type", "application/json")
                         .withStatus(404)));
         assertThatThrownBy(() -> stravaClient.replaceNameForActivity(mock(OAuth2User.class), 123132L, "new"))
-                .isInstanceOf(WebClientResponseException.NotFound.class)
-                .hasMessageMatching("404 Not Found from GET http://localhost:[0-9]+/activities/123132");
+                .isInstanceOf(RestClientResponseException.class)
+                .hasMessage("404 Not Found: [no body]");
 
         assertThat(output).containsPattern("404 NOT_FOUND response from Strava to GET request http://localhost:[0-9]+/activities/123132");
     }

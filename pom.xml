@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.5.0</version>
+		<version>3.5.7</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
@@ -24,7 +24,8 @@
 		<jackson-databind-nullable.version>0.2.6</jackson-databind-nullable.version>
 		<jakarta.validation-api.version>3.1.1</jakarta.validation-api.version>
 		<openapi-generator-maven-plugin.version>7.3.0</openapi-generator-maven-plugin.version>
-	</properties>
+        <wiremock-spring-boot.version>3.10.0</wiremock-spring-boot.version>
+    </properties>
 
 	<dependencies>
 		<dependency>
@@ -34,10 +35,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-webflux</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
@@ -74,13 +71,7 @@
 		<dependency>
 			<groupId>org.wiremock.integrations</groupId>
 			<artifactId>wiremock-spring-boot</artifactId>
-			<version>3.10.0</version>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.projectreactor</groupId>
-			<artifactId>reactor-test</artifactId>
-			<version>3.7.5</version>
+			<version>${wiremock-spring-boot.version}</version>
 			<scope>test</scope>
 		</dependency>
 

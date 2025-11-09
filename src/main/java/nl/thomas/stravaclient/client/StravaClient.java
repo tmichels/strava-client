@@ -5,11 +5,11 @@ import lombok.extern.slf4j.Slf4j;
 import nl.thomas.strava.model.DetailedActivity;
 import nl.thomas.strava.model.DetailedAthlete;
 import nl.thomas.strava.model.UpdatableActivity;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
+import org.springframework.web.client.RestClient;
 
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -18,30 +18,30 @@ import java.util.List;
 @Slf4j
 public class StravaClient {
 
-    private final WebClient webClient;
+    private final RestClient restClient;
     private final TokenService tokenService;
 
-    public StravaClient(WebClient webClient, TokenService tokenService) {
-        this.webClient = webClient;
+    public StravaClient(RestClient restClient, TokenService tokenService) {
+        this.restClient = restClient;
         this.tokenService = tokenService;
     }
 
-    public Mono<DetailedAthlete> getDetailedAthlete(OAuth2User oAuth2User) {
+    public DetailedAthlete getDetailedAthlete(OAuth2User oAuth2User) {
         String token = tokenService.getToken(oAuth2User);
-        return webClient.get()
+        return restClient.get()
                 .uri("athlete")
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(token))
                 .retrieve()
-                .bodyToMono(DetailedAthlete.class);
+                .body(DetailedAthlete.class);
     }
 
-    public Mono<List<DetailedActivity>> getDetailedActivities(
+    public List<DetailedActivity> getDetailedActivities(
             @NonNull OAuth2User oAuth2User,
             @NonNull ZonedDateTime after,
             @NonNull ZonedDateTime before) {
         throwIfInvalidParameters(after, before);
         String token = tokenService.getToken(oAuth2User);
-        Mono<List<DetailedActivity>> mono = webClient.get()
+        List<DetailedActivity> detailedActivities = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("athlete/activities")
                         .queryParam("after", after.toEpochSecond())
@@ -50,12 +50,13 @@ public class StravaClient {
                         .build())
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(token))
                 .retrieve()
-                .bodyToFlux(DetailedActivity.class)
-                .collectList();
-        mono.subscribe(detailedActivities -> log.info(
+                .body(new ParameterizedTypeReference<>() {});
+        log.info(
                 "The following activities were received from Strava: {}",
-                detailedActivities.stream().map(DetailedActivity::getId).toList()));
-        return mono;
+                detailedActivities != null ?
+                        detailedActivities.stream().map(DetailedActivity::getId).toList() :
+                        null);
+        return detailedActivities;
     }
 
     private void throwIfInvalidParameters(ZonedDateTime after, ZonedDateTime before) {
@@ -64,28 +65,27 @@ public class StravaClient {
         }
     }
 
-    public Mono<DetailedActivity> replaceNameForActivity(
+    public DetailedActivity replaceNameForActivity(
             @NonNull OAuth2User oAuth2User,
             @NonNull Long activityId,
             @NonNull String newName) {
         String token = tokenService.getToken(oAuth2User);
         UpdatableActivity updatableActivity = createUpdatableActivity(activityId, newName, token);
-        return webClient.put()
+        return restClient.put()
                 .uri("activities/{id}", activityId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(updatableActivity)
+                .body(updatableActivity)
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(token))
                 .retrieve()
-                .bodyToMono(DetailedActivity.class);
+                .body(DetailedActivity.class);
     }
 
     private UpdatableActivity createUpdatableActivity(Long activityId, String newName, String token) {
-        DetailedActivity activity = webClient.get()
+        DetailedActivity activity = restClient.get()
                 .uri("/activities/{activityId}", activityId)
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(token))
                 .retrieve()
-                .bodyToMono(DetailedActivity.class)
-                .block();
+                .body(DetailedActivity.class);
         log.info("Replacing name \"{}\" with \"{}\" for activity {}", activity.getName(), newName, activity.getId());
         return new UpdatableActivity()
                 .name(newName)

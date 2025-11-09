@@ -6,7 +6,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.oauth2.core.user.OAuth2User;
-import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.client.RestClient;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -23,7 +23,7 @@ class StravaClientTest {
     @Mock
     TokenService tokenService;
     @Mock
-    WebClient webClient;
+    RestClient restClient;
 
     public static final ZonedDateTime EARLIER = ZonedDateTime.of(LocalDateTime.of(2025, 5, 17, 12, 3, 3), ZoneId.of("Europe/Amsterdam"));
     public static final ZonedDateTime LATER = ZonedDateTime.of(LocalDateTime.of(2025, 5, 17, 12, 5, 3), ZoneId.of("Europe/Amsterdam"));

@@ -11,8 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
-import reactor.core.publisher.Mono;
+import org.springframework.web.client.HttpStatusCodeException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -31,13 +30,13 @@ public class StravaController {
     }
 
     @GetMapping("/athlete")
-    public Mono<DetailedAthlete> getCurrentAthlete(@AuthenticationPrincipal @NonNull OAuth2User oAuth2User, @CookieValue("JSESSIONID") String jsessionId) {
+    public DetailedAthlete getCurrentAthlete(@AuthenticationPrincipal @NonNull OAuth2User oAuth2User, @CookieValue("JSESSIONID") String jsessionId) {
         log.info("GET request received at /athlete for user {} with cookie JSESSIONID value {}", oAuth2User.getName(), jsessionId);
         return stravaClient.getDetailedAthlete(oAuth2User);
     }
 
     @GetMapping("/athlete/activities")
-    public Mono<List<DetailedActivity>> getDetailedActivities(
+    public List<DetailedActivity> getDetailedActivities(
             @AuthenticationPrincipal @NonNull OAuth2User oAuth2User,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime after,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime before,
@@ -54,7 +53,7 @@ public class StravaController {
     }
 
     @PutMapping("/activity/name")
-    public Mono<DetailedActivity> updateActivity(
+    public DetailedActivity updateActivity(
             @AuthenticationPrincipal @NonNull OAuth2User oAuth2User,
             @RequestBody Map<String, String> body) {
         Long activityId = getActivityId(body);
@@ -83,7 +82,7 @@ public class StravaController {
     }
 
     @ExceptionHandler
-    public ResponseEntity<String> handleWebclientException(WebClientResponseException e) {
+    public ResponseEntity<String> handleWebclientException(HttpStatusCodeException e) {
         log.warn("{} with message \"{}\". Returned {}.",
                 e.getClass().getSimpleName(),
                 e.getMessage(),
