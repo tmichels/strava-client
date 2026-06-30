@@ -1,11 +1,11 @@
 package nl.thomas.stravaclient.client;
 
+import nl.thomas.stravaclient.authentication.TokenService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.client.RestClient;
 
 import java.time.LocalDateTime;
@@ -13,7 +13,6 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 class StravaClientTest {
@@ -30,7 +29,7 @@ class StravaClientTest {
 
     @Test
     void beforeIsAfter_getActivities_exception() {
-        assertThatThrownBy(() -> stravaClient.getDetailedActivities(mock(OAuth2User.class), LATER, EARLIER))
+        assertThatThrownBy(() -> stravaClient.getDetailedActivities("thomas", LATER, EARLIER))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Incorrect parameters: after 2025-05-17T12:05:03+02:00[Europe/Amsterdam] should be earlier than before 2025-05-17T12:03:03+02:00[Europe/Amsterdam].");
     }

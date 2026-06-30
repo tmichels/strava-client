@@ -5,9 +5,9 @@ import lombok.extern.slf4j.Slf4j;
 import nl.thomas.strava.model.DetailedActivity;
 import nl.thomas.strava.model.DetailedAthlete;
 import nl.thomas.strava.model.UpdatableActivity;
+import nl.thomas.stravaclient.authentication.TokenService;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -26,8 +26,8 @@ public class StravaClient {
         this.tokenService = tokenService;
     }
 
-    public DetailedAthlete getDetailedAthlete(OAuth2User oAuth2User) {
-        String token = tokenService.getToken(oAuth2User);
+    public DetailedAthlete getDetailedAthlete(@NonNull String keycloakSubject) {
+        String token = tokenService.getToken(keycloakSubject);
         return restClient.get()
                 .uri("athlete")
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(token))
@@ -36,11 +36,11 @@ public class StravaClient {
     }
 
     public List<DetailedActivity> getDetailedActivities(
-            @NonNull OAuth2User oAuth2User,
+            @NonNull String keycloakSubject,
             @NonNull ZonedDateTime after,
             @NonNull ZonedDateTime before) {
         throwIfInvalidParameters(after, before);
-        String token = tokenService.getToken(oAuth2User);
+        String token = tokenService.getToken(keycloakSubject);
         List<DetailedActivity> detailedActivities = restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("athlete/activities")
@@ -66,10 +66,10 @@ public class StravaClient {
     }
 
     public DetailedActivity replaceNameForActivity(
-            @NonNull OAuth2User oAuth2User,
+            @NonNull String keycloakSubject,
             @NonNull Long activityId,
             @NonNull String newName) {
-        String token = tokenService.getToken(oAuth2User);
+        String token = tokenService.getToken(keycloakSubject);
         UpdatableActivity updatableActivity = createUpdatableActivity(activityId, newName, token);
         return restClient.put()
                 .uri("activities/{id}", activityId)

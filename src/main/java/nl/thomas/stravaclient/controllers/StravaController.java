@@ -9,7 +9,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpStatusCodeException;
 
@@ -30,39 +30,46 @@ public class StravaController {
     }
 
     @GetMapping("/athlete")
-    public DetailedAthlete getCurrentAthlete(@AuthenticationPrincipal @NonNull OAuth2User oAuth2User, @CookieValue("JSESSIONID") String jsessionId) {
-        log.info("GET request received at /athlete for user {} with cookie JSESSIONID value {}", oAuth2User.getName(), jsessionId);
-        return stravaClient.getDetailedAthlete(oAuth2User);
+    public DetailedAthlete getCurrentAthlete(@AuthenticationPrincipal @NonNull Jwt jwt) {
+        String keycloakSubject = getKeycloakSubject(jwt);
+        log.info("GET request received at /athlete for Keycloak subject {}", keycloakSubject);
+        return stravaClient.getDetailedAthlete(keycloakSubject);
     }
 
     @GetMapping("/athlete/activities")
     public List<DetailedActivity> getDetailedActivities(
-            @AuthenticationPrincipal @NonNull OAuth2User oAuth2User,
+            @AuthenticationPrincipal @NonNull Jwt jwt,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime after,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime before,
             @RequestParam ZoneId timeZone
     ) {
+        String keycloakSubject = getKeycloakSubject(jwt);
         ZonedDateTime zonedAfter = ZonedDateTime.of(after, timeZone);
         ZonedDateTime zonedBefore = ZonedDateTime.of(before, timeZone);
         log.info(
-                "GET request received at /athlete/activities for user {} with runs between {} and {}",
-                oAuth2User.getName(),
+                "GET request received at /athlete/activities for Keycloak subject {} with runs between {} and {}",
+                keycloakSubject,
                 zonedAfter,
                 zonedBefore);
-        return stravaClient.getDetailedActivities(oAuth2User, zonedAfter, zonedBefore);
+        return stravaClient.getDetailedActivities(keycloakSubject, zonedAfter, zonedBefore);
     }
 
     @PutMapping("/activity/name")
     public DetailedActivity updateActivity(
-            @AuthenticationPrincipal @NonNull OAuth2User oAuth2User,
+            @AuthenticationPrincipal @NonNull Jwt jwt,
             @RequestBody Map<String, String> body) {
+        String keycloakSubject = getKeycloakSubject(jwt);
         Long activityId = getActivityId(body);
         String newName = getNewName(body);
-        log.info("PUT request from {} at /activity/name to replace name for activity {} with \"{}\"",
-                oAuth2User.getName(),
+        log.info("PUT request from Keycloak subject {} at /activity/name to replace name for activity {} with \"{}\"",
+                keycloakSubject,
                 activityId,
                 newName);
-        return stravaClient.replaceNameForActivity(oAuth2User, activityId, newName);
+        return stravaClient.replaceNameForActivity(keycloakSubject, activityId, newName);
+    }
+
+    private String getKeycloakSubject(Jwt jwt) {
+        return jwt.getSubject();
     }
 
     private Long getActivityId(Map<String, String> body) {

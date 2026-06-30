@@ -5,6 +5,7 @@ import nl.thomas.strava.model.ActivityType;
 import nl.thomas.strava.model.DetailedActivity;
 import nl.thomas.strava.model.DetailedAthlete;
 import nl.thomas.strava.model.SportType;
+import nl.thomas.stravaclient.authentication.TokenService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.io.Resource;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.client.RestClientException;
@@ -30,7 +30,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static nl.thomas.stravaclient.client.StravaClientTest.EARLIER;
 import static nl.thomas.stravaclient.client.StravaClientTest.LATER;
 import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 @EnableWireMock
 @SpringBootTest
@@ -59,7 +58,7 @@ class StravaClientWiremockTest {
                         .withStatus(200)
                         .withBody(athleteSampleResponse)));
 
-        DetailedAthlete actual = stravaClient.getDetailedAthlete(mock(OAuth2User.class));
+        DetailedAthlete actual = stravaClient.getDetailedAthlete("thomas");
 
         assertThat(actual.getId()).isEqualTo(5646321L);
         assertThat(actual.getResourceState()).isEqualTo(2);
@@ -93,7 +92,7 @@ class StravaClientWiremockTest {
                         .withStatus(200)
                         .withBody("bla")));
 
-        assertThatThrownBy(() -> stravaClient.getDetailedAthlete(mock(OAuth2User.class)))
+        assertThatThrownBy(() -> stravaClient.getDetailedAthlete("thomas"))
                 .hasMessage("Error while extracting response for type [nl.thomas.strava.model.DetailedAthlete] and content type [application/json]")
                 .isInstanceOf(RestClientException.class);
     }
@@ -117,7 +116,7 @@ class StravaClientWiremockTest {
                                   "shoes": null
                                 }""")));
 
-        DetailedAthlete actual = stravaClient.getDetailedAthlete(mock(OAuth2User.class));
+        DetailedAthlete actual = stravaClient.getDetailedAthlete("thomas");
 
         assertThat(actual.getId()).isEqualTo(5646321L);
         assertThat(actual.getLastname()).isNull();
@@ -132,7 +131,7 @@ class StravaClientWiremockTest {
                         .withStatus(200)
                         .withBody(activitiesSampleResponse)));
 
-        List<DetailedActivity> actual = stravaClient.getDetailedActivities(mock(OAuth2User.class), EARLIER, LATER);
+        List<DetailedActivity> actual = stravaClient.getDetailedActivities("thomas", EARLIER, LATER);
 
         assertThat(output).containsPattern("200 OK response from Strava to GET request http://localhost:[0-9]+/athlete/activities\\?after=1747476183&before=1747476303&per_page=10");
         assertThatList(actual).hasSize(1);
@@ -207,7 +206,7 @@ class StravaClientWiremockTest {
                         .withStatus(200)
                         .withBody(activitySampleResponse)));
 
-        stravaClient.replaceNameForActivity(mock(OAuth2User.class), 123132L, "new");
+        stravaClient.replaceNameForActivity("thomas", 123132L, "new");
 
         assertThat(output).contains("Replacing name \"Zomeravondcup\" with \"new\" for activity 1155632529");
     }
@@ -218,7 +217,7 @@ class StravaClientWiremockTest {
                 aResponse()
                         .withHeader("Content-Type", "application/json")
                         .withStatus(404)));
-        assertThatThrownBy(() -> stravaClient.replaceNameForActivity(mock(OAuth2User.class), 123132L, "new"))
+        assertThatThrownBy(() -> stravaClient.replaceNameForActivity("thomas", 123132L, "new"))
                 .isInstanceOf(RestClientResponseException.class)
                 .hasMessage("404 Not Found: [no body]");
 
