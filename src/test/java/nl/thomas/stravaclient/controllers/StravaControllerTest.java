@@ -4,6 +4,7 @@ import nl.thomas.stravaclient.client.StravaClient;
 import nl.thomas.stravaclient.authentication.StravaAuthorizedClientStore;
 import nl.thomas.stravaclient.authentication.OneTimeTokenStore;
 import nl.thomas.stravaclient.authentication.KeycloakTokenFilter;
+import nl.thomas.stravaclient.authentication.PendingLoginContextAuthorizationRequestRepository;
 import nl.thomas.stravaclient.config.SecurityConfig;
 import nl.thomas.stravaclient.authentication.StravaOAuth2SuccessHandler;
 import org.junit.jupiter.api.Test;
@@ -57,6 +58,8 @@ class StravaControllerTest {
     StravaOAuth2SuccessHandler stravaOAuth2SuccessHandler;
     @MockitoBean
     OneTimeTokenStore oneTimeTokenStore;
+    @MockitoBean
+    PendingLoginContextAuthorizationRequestRepository pendingLoginContextAuthorizationRequestRepository;
 
     @Test
     void linkedKeycloakSubject_athleteRequest_clientCalled(CapturedOutput output) throws Exception {

@@ -12,6 +12,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -37,6 +38,7 @@ class StravaOAuth2SuccessHandlerTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         HttpSession session = request.getSession(true);
         session.setAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT, "thomas");
+        session.setAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE, "/linked");
         MockHttpServletResponse response = new MockHttpServletResponse();
         when(authentication.getName()).thenReturn("strava-user");
         when(authorizedClientService.loadAuthorizedClient("strava", "strava-user")).thenReturn(authorizedClient);
@@ -55,12 +57,31 @@ class StravaOAuth2SuccessHandlerTest {
                 stravaAuthorizedClientStore
         );
         MockHttpServletRequest request = new MockHttpServletRequest();
+        request.getSession(true).setAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE, "/linked");
         MockHttpServletResponse response = new MockHttpServletResponse();
         when(authentication.getName()).thenReturn("strava-user");
 
-        successHandler.onAuthenticationSuccess(request, response, authentication);
+        assertThatThrownBy(() -> successHandler.onAuthenticationSuccess(request, response, authentication))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Strava login succeeded for principal strava-user but no pending Keycloak subject was found in the session");
 
-        assertThat(response.getStatus()).isEqualTo(400);
         verify(stravaAuthorizedClientStore, never()).save("thomas", authorizedClient);
+    }
+
+    @Test
+    void missingReturnUri_throwsClearException() throws Exception {
+        StravaOAuth2SuccessHandler successHandler = new StravaOAuth2SuccessHandler(
+                authorizedClientService,
+                stravaAuthorizedClientStore
+        );
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.getSession(true).setAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT, "thomas");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        when(authentication.getName()).thenReturn("strava-user");
+        when(authorizedClientService.loadAuthorizedClient("strava", "strava-user")).thenReturn(authorizedClient);
+
+        assertThatThrownBy(() -> successHandler.onAuthenticationSuccess(request, response, authentication))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Strava login succeeded for principal strava-user but no return URI was found in the session");
     }
 }

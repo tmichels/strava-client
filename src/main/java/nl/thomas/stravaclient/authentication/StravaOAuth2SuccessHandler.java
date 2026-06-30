@@ -4,7 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
@@ -14,9 +15,10 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 
 @Component
-@Slf4j
 @RequiredArgsConstructor
 public class StravaOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(StravaOAuth2SuccessHandler.class);
 
     private final OAuth2AuthorizedClientService authorizedClientService;
     private final StravaAuthorizedClientStore stravaAuthorizedClientStore;
@@ -32,7 +34,7 @@ public class StravaOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
 
         stravaAuthorizedClientStore.save(keycloakSubject, authorizedClient);
 
-        String returnUri = session.getAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE).toString();
+        String returnUri = getReturnUri(stravaAuthentication, session);
         session.removeAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT);
         session.removeAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE);
 
@@ -44,7 +46,11 @@ public class StravaOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
     }
 
     private static HttpSession getSession(HttpServletRequest request) {
-        return request.getSession(false);
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            throw new IllegalStateException("Strava login succeeded but no HttpSession was available for the callback request");
+        }
+        return session;
     }
 
     private static String getKeycloakSubject(Authentication authentication, HttpSession session) {
@@ -53,6 +59,15 @@ public class StravaOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
             throw new IllegalStateException("Strava login succeeded for principal %s but no pending Keycloak subject was found in the session".formatted(authentication.getName()));
         }
         return keycloakSubject;
+    }
+
+    private static String getReturnUri(Authentication authentication, HttpSession session) {
+        Object returnUri = session.getAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE);
+        if (returnUri == null) {
+            throw new IllegalStateException("Strava login succeeded for principal %s but no return URI was found in the session"
+                    .formatted(authentication.getName()));
+        }
+        return returnUri.toString();
     }
 
     private OAuth2AuthorizedClient getStravaAuthorizedClient(Authentication stravaAuthentication) {
@@ -64,3 +79,5 @@ public class StravaOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
         return authorizedClient;
     }
 }
+
+
