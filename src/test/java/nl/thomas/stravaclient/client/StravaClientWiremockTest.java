@@ -133,9 +133,9 @@ class StravaClientWiremockTest {
 
         List<DetailedActivity> actual = stravaClient.getDetailedActivities("thomas", EARLIER, LATER);
 
-        assertThat(output).containsPattern("200 OK response from Strava to GET request http://localhost:[0-9]+/athlete/activities\\?after=1747476183&before=1747476303&per_page=10");
+        assertThat(output).containsPattern("200 OK response for UNAUTHENTICATED from Strava to GET request http://localhost:[0-9]+/athlete/activities\\?after=1747476183&before=1747476303&per_page=10");
         assertThatList(actual).hasSize(1);
-        DetailedActivity detailedActivity = actual.get(0);
+        DetailedActivity detailedActivity = actual.getFirst();
         assertThat(detailedActivity.getId()).isEqualTo(1155632529L);
         assertThat(detailedActivity.getExternalId()).isEqualTo("running-20240423195101.tcx");
         assertThat(detailedActivity.getAthlete().getId()).isEqualTo(2523456);
@@ -221,6 +221,6 @@ class StravaClientWiremockTest {
                 .isInstanceOf(RestClientResponseException.class)
                 .hasMessage("404 Not Found: [no body]");
 
-        assertThat(output).containsPattern("404 NOT_FOUND response from Strava to GET request http://localhost:[0-9]+/activities/123132");
+        assertThat(output).containsPattern("404 NOT_FOUND response for UNAUTHENTICATED from Strava to GET request http://localhost:[0-9]+/activities/123132");
     }
 }
