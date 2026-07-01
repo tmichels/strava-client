@@ -1,7 +1,6 @@
 package nl.thomas.stravaclient.authentication;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -14,9 +13,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * strava-client aan kan roepen. Deze token uit de request browser -> strava-client wijst dan naar de KeyCloak user.
  */
 @Component
+@Slf4j
 public class OneTimeTokenStore {
-
-    private static final Logger log = LoggerFactory.getLogger(OneTimeTokenStore.class);
 
     private final Map<String, String> tokenToKeycloak = new ConcurrentHashMap<>();
 

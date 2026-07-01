@@ -4,8 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
@@ -16,9 +15,8 @@ import java.io.IOException;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class StravaOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
-
-    private static final Logger log = LoggerFactory.getLogger(StravaOAuth2SuccessHandler.class);
 
     private final OAuth2AuthorizedClientService authorizedClientService;
     private final StravaAuthorizedClientStore stravaAuthorizedClientStore;
