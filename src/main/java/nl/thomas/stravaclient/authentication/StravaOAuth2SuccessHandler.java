@@ -33,7 +33,7 @@ public class StravaOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
         stravaAuthorizedClientStore.save(keycloakSubject, authorizedClient);
 
         String returnUri = getReturnUri(stravaAuthentication, session);
-        session.removeAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT);
+        session.removeAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT);
         session.removeAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE);
 
         log.info("Strava autorisatie opgeslagen voor Keycloak subject {} (Strava principal {}). Terugkeer naar: {}",
@@ -52,7 +52,7 @@ public class StravaOAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHa
     }
 
     private static String getKeycloakSubject(Authentication authentication, HttpSession session) {
-        String keycloakSubject = (String) session.getAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT);
+        String keycloakSubject = (String) session.getAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT);
         if (keycloakSubject == null) {
             throw new IllegalStateException("Strava login succeeded for principal %s but no pending Keycloak subject was found in the session".formatted(authentication.getName()));
         }

@@ -21,14 +21,14 @@ public class OneTimeTokenStore {
     public String createToken(String keycloakSubject) {
         String oneTimeToken = UUID.randomUUID().toString();
         tokenToKeycloak.put(oneTimeToken, keycloakSubject);
-        log.debug("Created one-time-token for Keycloak subject {}", keycloakSubject);
+        log.info("Created one-time-token {} for Keycloak subject {}", oneTimeToken, keycloakSubject);
         return oneTimeToken;
     }
 
     public Optional<String> consumeToken(String token) {
         String subject = tokenToKeycloak.remove(token);
         if (subject != null) {
-            log.debug("Consumed pending login token for Keycloak subject {}", subject);
+            log.info("Consumed pending login token for Keycloak subject {}", subject);
         } else {
             log.warn("Attempted to consume unknown or already-used login token");
         }

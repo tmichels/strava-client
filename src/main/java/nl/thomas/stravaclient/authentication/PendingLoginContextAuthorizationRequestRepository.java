@@ -35,7 +35,7 @@ public class PendingLoginContextAuthorizationRequestRepository implements Author
                         copyIfPresent(
                                 session,
                                 attributes,
-                                KeycloakTokenFilter.KEYCLOAK_SUBJECT,
+                                AuthenticationConstants.KEYCLOAK_SUBJECT,
                                 AuthenticationConstants.KEYCLOAK_SUBJECT_AUTH_REQUEST_ATTRIBUTE);
                         copyIfPresent(
                                 session,
@@ -65,7 +65,7 @@ public class PendingLoginContextAuthorizationRequestRepository implements Author
                 session,
                 authorizationRequest,
                 AuthenticationConstants.KEYCLOAK_SUBJECT_AUTH_REQUEST_ATTRIBUTE,
-                KeycloakTokenFilter.KEYCLOAK_SUBJECT);
+                AuthenticationConstants.KEYCLOAK_SUBJECT);
         restoreIfPresent(
                 session,
                 authorizationRequest,

@@ -37,7 +37,7 @@ class StravaOAuth2SuccessHandlerTest {
         );
         MockHttpServletRequest request = new MockHttpServletRequest();
         HttpSession session = request.getSession(true);
-        session.setAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT, "thomas");
+        session.setAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT, "thomas");
         session.setAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE, "/linked");
         MockHttpServletResponse response = new MockHttpServletResponse();
         when(authentication.getName()).thenReturn("strava-user");
@@ -47,7 +47,7 @@ class StravaOAuth2SuccessHandlerTest {
 
         verify(stravaAuthorizedClientStore).save("thomas", authorizedClient);
         assertThat(response.getRedirectedUrl()).isEqualTo("/linked");
-        assertThat(session.getAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT)).isNull();
+        assertThat(session.getAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT)).isNull();
     }
 
     @Test
@@ -75,7 +75,7 @@ class StravaOAuth2SuccessHandlerTest {
                 stravaAuthorizedClientStore
         );
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.getSession(true).setAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT, "thomas");
+        request.getSession(true).setAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT, "thomas");
         MockHttpServletResponse response = new MockHttpServletResponse();
         when(authentication.getName()).thenReturn("strava-user");
         when(authorizedClientService.loadAuthorizedClient("strava", "strava-user")).thenReturn(authorizedClient);

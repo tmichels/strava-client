@@ -47,18 +47,25 @@ public class LoginController {
      */
     @GetMapping("/strava-login")
     public RedirectView initiateStravaLogin(
-            @RequestParam String token,
+            @RequestParam String oneTimeToken,
             @RequestParam String returnUri,
             HttpServletRequest request) {
-        String keycloakSubject = oneTimeTokenStore.consumeToken(token)
+        String keycloakSubject = oneTimeTokenStore.consumeToken(oneTimeToken)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ongeldig of verlopen login-token"));
+        setSessionAttributes(returnUri, request, keycloakSubject);
 
-        HttpSession session = request.getSession(true);
-        session.setAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT, keycloakSubject);
+        String pad = "/oauth2/authorization/strava";
+        log.info("Redirect naar {} voor KeyCloak subject {}", pad, keycloakSubject);
+        return new RedirectView(pad);
+    }
+
+    /**
+     * Deze info wordt later door de {@link StravaOAuth2SuccessHandler} gebruikt.
+     */
+    private static void setSessionAttributes(String returnUri, HttpServletRequest request, String keycloakSubject) {
+        HttpSession session = request.getSession();
+        session.setAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT, keycloakSubject);
         session.setAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE, returnUri);
-
-        log.info("Browser login gestart voor Keycloak subject {}. Terugkeer naar: {}", keycloakSubject, returnUri);
-        return new RedirectView("/oauth2/authorization/strava");
     }
 }
 

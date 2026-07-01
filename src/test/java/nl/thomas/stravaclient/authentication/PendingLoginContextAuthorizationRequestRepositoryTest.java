@@ -16,7 +16,7 @@ class PendingLoginContextAuthorizationRequestRepositoryTest {
     void removeAuthorizationRequest_restoresPendingLoginContextToSession() {
         MockHttpServletRequest authorizationRequest = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
-        authorizationRequest.getSession(true).setAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT, "thomas");
+        authorizationRequest.getSession(true).setAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT, "thomas");
         authorizationRequest.getSession().setAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE, "http://localhost:8085/strava");
 
         repository.saveAuthorizationRequest(createAuthorizationRequest(), authorizationRequest, response);
@@ -28,7 +28,7 @@ class PendingLoginContextAuthorizationRequestRepositoryTest {
         OAuth2AuthorizationRequest removedAuthorizationRequest = repository.removeAuthorizationRequest(callbackRequest, response);
 
         assertThat(removedAuthorizationRequest).isNotNull();
-        assertThat(callbackRequest.getSession(false).getAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT)).isEqualTo("thomas");
+        assertThat(callbackRequest.getSession(false).getAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT)).isEqualTo("thomas");
         assertThat(callbackRequest.getSession(false).getAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE))
                 .isEqualTo("http://localhost:8085/strava");
     }
@@ -46,7 +46,7 @@ class PendingLoginContextAuthorizationRequestRepositoryTest {
 
         repository.removeAuthorizationRequest(callbackRequest, response);
 
-        assertThat(callbackRequest.getSession(false).getAttribute(KeycloakTokenFilter.KEYCLOAK_SUBJECT)).isNull();
+        assertThat(callbackRequest.getSession(false).getAttribute(AuthenticationConstants.KEYCLOAK_SUBJECT)).isNull();
         assertThat(callbackRequest.getSession(false).getAttribute(AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE)).isNull();
     }
 
