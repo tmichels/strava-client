@@ -28,21 +28,19 @@ public class PendingLoginContextAuthorizationRequestRepository implements Author
             return;
         }
 
-        HttpSession session = request.getSession(false);
+        HttpSession session = request.getSession(true);
         OAuth2AuthorizationRequest authorizationRequestWithPendingContext = OAuth2AuthorizationRequest.from(authorizationRequest)
                 .attributes(attributes -> {
-                    if (session != null) {
-                        copyIfPresent(
-                                session,
-                                attributes,
-                                AuthenticationConstants.KEYCLOAK_SUBJECT,
-                                AuthenticationConstants.KEYCLOAK_SUBJECT_AUTH_REQUEST_ATTRIBUTE);
-                        copyIfPresent(
-                                session,
-                                attributes,
-                                AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE,
-                                AuthenticationConstants.RETURN_URI_AUTH_REQUEST_ATTRIBUTE);
-                    }
+                    copyIfPresent(
+                            session,
+                            attributes,
+                            AuthenticationConstants.KEYCLOAK_SUBJECT,
+                            AuthenticationConstants.KEYCLOAK_SUBJECT_AUTH_REQUEST_ATTRIBUTE);
+                    copyIfPresent(
+                            session,
+                            attributes,
+                            AuthenticationConstants.RETURN_URI_SESSION_ATTRIBUTE,
+                            AuthenticationConstants.RETURN_URI_AUTH_REQUEST_ATTRIBUTE);
                 })
                 .build();
         delegate.saveAuthorizationRequest(authorizationRequestWithPendingContext, request, response);

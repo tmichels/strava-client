@@ -14,6 +14,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import nl.thomas.stravaclient.authentication.KeycloakTokenFilter;
 import nl.thomas.stravaclient.authentication.PendingLoginContextAuthorizationRequestRepository;
+import nl.thomas.stravaclient.authentication.StravaOAuth2FailureHandler;
 import nl.thomas.stravaclient.authentication.StravaOAuth2SuccessHandler;
 
 @EnableWebSecurity
@@ -37,6 +38,7 @@ public class SecurityConfig {
     public SecurityFilterChain stravaLoginSecurityFilterChain(
             HttpSecurity http,
             StravaOAuth2SuccessHandler stravaOAuth2SuccessHandler,
+            StravaOAuth2FailureHandler stravaOAuth2FailureHandler,
             PendingLoginContextAuthorizationRequestRepository pendingLoginContextAuthorizationRequestRepository) throws Exception {
         return http
                 .securityMatcher("/oauth2/**", "/login/**", "/strava-login")
@@ -44,6 +46,7 @@ public class SecurityConfig {
                 .oauth2Login(oauth2Login -> oauth2Login
                         .authorizationEndpoint(authorizationEndpoint -> authorizationEndpoint
                                 .authorizationRequestRepository(pendingLoginContextAuthorizationRequestRepository))
+                        .failureHandler(stravaOAuth2FailureHandler)
                         .successHandler(stravaOAuth2SuccessHandler))
                 .build();
     }
